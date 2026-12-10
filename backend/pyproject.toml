@@ -1,0 +1,42 @@
+[project]
+name = "learning-tutor-api"
+version = "0.1.0"
+description = "API FastAPI avec MongoDB"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.124.0,<1.0.0",
+    "pydantic-settings>=2.12.0,<3.0.0",
+    "pymongo>=4.15.0,<5.0.0",
+    "uvicorn[standard]>=0.38.0,<1.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1,<1.0.0",
+    "pytest>=9.0.0,<10.0.0",
+    "ruff>=0.14.0,<1.0.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/app"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

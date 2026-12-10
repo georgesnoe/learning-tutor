@@ -1,0 +1,150 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: #e8edf5;
+  background: #0b1120;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.page-shell {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 32px 20px;
+  background:
+    radial-gradient(ellipse at 50% 35%, rgb(37 99 235 / 13%), transparent 52%), #0b1120;
+}
+
+.welcome-card {
+  width: min(100%, 620px);
+  padding: clamp(28px, 6vw, 56px);
+  border: 1px solid #26334a;
+  border-radius: 24px;
+  background: rgb(17 27 46 / 88%);
+  box-shadow: 0 24px 100px rgb(0 0 0 / 28%);
+}
+
+.eyebrow {
+  color: #8ba7d5;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
+.brand-mark {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  margin: 34px 0 24px;
+  place-items: center;
+  border: 1px solid #385b9c;
+  border-radius: 16px;
+  background: #172e55;
+  color: #9fc2ff;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.intro {
+  max-width: 480px;
+  margin: 16px 0 30px;
+  color: #a7b4c9;
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 0;
+  border-top: 1px solid #26334a;
+  border-bottom: 1px solid #26334a;
+  color: #b8c4d6;
+  font-size: 13px;
+}
+
+.status-row strong {
+  margin-left: auto;
+  color: #e8edf5;
+  font-weight: 500;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d5a84b;
+}
+
+.status-ok {
+  background: #43c58a;
+  box-shadow: 0 0 12px rgb(67 197 138 / 45%);
+}
+
+.status-error {
+  background: #ef6a6a;
+}
+
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+.stack span {
+  padding: 7px 10px;
+  border: 1px solid #2b3a53;
+  border-radius: 8px;
+  color: #b7c6dc;
+  font-size: 11px;
+}
+
+.api-link {
+  display: inline-flex;
+  gap: 8px;
+  margin-top: 30px;
+  color: #9fc2ff;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.api-link:hover {
+  color: #d1e1ff;
+}
+
+footer {
+  position: absolute;
+  bottom: 22px;
+  color: #68778e;
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .status-row {
+    flex-wrap: wrap;
+  }
+}
