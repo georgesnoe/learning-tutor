@@ -72,19 +72,19 @@ The repository includes equivalent command-line helpers for Windows Command Prom
 
 Run them from the repository root. Each helper accepts one task argument:
 
-| Task | Description |
-| --- | --- |
-| `--install` | Install backend and frontend dependencies |
-| `--dev` | Print the commands for starting both development servers |
-| `--backend-dev` | Start the FastAPI development server |
-| `--frontend-dev` | Start the Vite development server |
-| `--test` | Run backend and frontend tests |
-| `--lint` | Run backend and frontend linters |
-| `--format` | Format backend and frontend code |
-| `--format-check` | Check formatting without changing files |
-| `--check` | Run lint, formatting checks, type checks, and tests |
-| `--build` | Build the frontend for production |
-| `--help` | Show available tasks |
+| Task             | Description                                              |
+| ---------------- | -------------------------------------------------------- |
+| `--install`      | Install backend and frontend dependencies                |
+| `--dev`          | Print the commands for starting both development servers |
+| `--backend-dev`  | Start the FastAPI development server                     |
+| `--frontend-dev` | Start the Vite development server                        |
+| `--test`         | Run backend and frontend tests                           |
+| `--lint`         | Run backend and frontend linters                         |
+| `--format`       | Format backend and frontend code                         |
+| `--format-check` | Check formatting without changing files                  |
+| `--check`        | Run lint, formatting checks, type checks, and tests      |
+| `--build`        | Build the frontend for production                        |
+| `--help`         | Show available tasks                                     |
 
 Examples:
 
@@ -133,9 +133,9 @@ Automatic deployment is configured to wait for CI checks (`autoDeployTrigger: ch
 
 ## Environment variables
 
-| Variable | Description |
-| --- | --- |
-| `APP_ENV` | Application environment (`development` or `production`) |
-| `APP_NAME` | Name displayed in the API documentation |
-| `MONGODB_URI` | MongoDB connection URI |
-| `MONGODB_DATABASE` | MongoDB database name |
+| Variable           | Description                                             |
+| ------------------ | ------------------------------------------------------- |
+| `APP_ENV`          | Application environment (`development` or `production`) |
+| `APP_NAME`         | Name displayed in the API documentation                 |
+| `MONGODB_URI`      | MongoDB connection URI                                  |
+| `MONGODB_DATABASE` | MongoDB database name                                   |
