@@ -62,27 +62,55 @@ pre-commit install --config .pre-commit-config.yaml
 
 The hooks check YAML/TOML files, whitespace, Ruff, and Prettier before each commit.
 
-## Checks
+## Project commands
 
-Run all checks from the repository root:
+The repository includes equivalent command-line helpers for Windows Command Prompt, PowerShell, and Bash:
 
-```bash
-make check
+- `project.cmd`
+- `project.ps1`
+- `project.sh`
+
+Run them from the repository root. Each helper accepts one task argument:
+
+| Task | Description |
+| --- | --- |
+| `--install` | Install backend and frontend dependencies |
+| `--dev` | Print the commands for starting both development servers |
+| `--backend-dev` | Start the FastAPI development server |
+| `--frontend-dev` | Start the Vite development server |
+| `--test` | Run backend and frontend tests |
+| `--lint` | Run backend and frontend linters |
+| `--format` | Format backend and frontend code |
+| `--format-check` | Check formatting without changing files |
+| `--check` | Run lint, formatting checks, type checks, and tests |
+| `--build` | Build the frontend for production |
+| `--help` | Show available tasks |
+
+Examples:
+
+```powershell
+.\project.ps1 --install
+.\project.ps1 --check
+.\project.ps1 --backend-dev
 ```
 
-Or run them separately:
+```cmd
+project.cmd --install
+project.cmd --check
+project.cmd --frontend-dev
+```
 
 ```bash
-cd backend && uv run ruff check . && uv run ruff format --check . && uv run pytest
-cd frontend && npm run lint && npm run format:check && npm run typecheck && npm test -- --run
+./project.sh --install
+./project.sh --check
+./project.sh --build
 ```
+
+Start the backend and frontend development servers in separate terminals using `--backend-dev` and `--frontend-dev`.
 
 ## Local production build
 
-```bash
-cd frontend
-npm run build
-```
+Run `--build` with the command helper for your shell. Vite writes the build output to `backend/src/app/static`.
 
 Vite writes the build output to `backend/src/app/static`. Start FastAPI from the `backend` directory to serve both the API and frontend on the same port.
 
