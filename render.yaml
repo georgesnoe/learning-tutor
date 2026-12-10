@@ -14,4 +14,4 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: MONGODB_DATABASE
-        value: learning_tutor
+        value: learning-tutor

@@ -139,14 +139,3 @@ Automatic deployment is configured to wait for CI checks (`autoDeployTrigger: ch
 | `APP_NAME` | Name displayed in the API documentation |
 | `MONGODB_URI` | MongoDB connection URI |
 | `MONGODB_DATABASE` | MongoDB database name |
-
-Never commit secrets or the `.env` file.
-
-## Next steps
-
-- Define the business domains and API modules.
-- Add Pydantic models and feature-specific repositories.
-- Define MongoDB indexes and an index migration strategy.
-- Add integration tests that use a dedicated test database.
-- Define authentication, authorization, logging, and observability.
-- Add a MongoDB Atlas backup strategy.
