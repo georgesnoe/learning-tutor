@@ -12,6 +12,30 @@ jobs:
   backend:
     name: Backend · lint, format, tests
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      # Repository secrets override the local CI defaults when configured.
+      # Forked pull requests do not receive repository secrets, so they use
+      # the disposable MongoDB service declared above.
+      MONGODB_URI: ${{ secrets.MONGODB_URI || 'mongodb://127.0.0.1:27017' }}
+      MONGODB_DATABASE: ${{ vars.MONGODB_DATABASE || 'learning_tutor_ci' }}
+      JWT_SECRET_KEY: ${{ secrets.JWT_SECRET_KEY || 'ci-only-not-for-production' }}
+      JWT_ALGORITHM: ${{ vars.JWT_ALGORITHM || 'HS256' }}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${{ vars.ACCESS_TOKEN_EXPIRE_MINUTES || '15' }}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${{ vars.REFRESH_TOKEN_EXPIRE_DAYS || '14' }}
+      REFRESH_COOKIE_NAME: ${{ vars.REFRESH_COOKIE_NAME || 'refresh_token' }}
+      REFRESH_COOKIE_PATH: ${{ vars.REFRESH_COOKIE_PATH || '/api/v1/auth' }}
+      REFRESH_COOKIE_SECURE: ${{ vars.REFRESH_COOKIE_SECURE || 'false' }}
+      REFRESH_COOKIE_SAMESITE: ${{ vars.REFRESH_COOKIE_SAMESITE || 'lax' }}
     defaults:
       run:
         working-directory: backend

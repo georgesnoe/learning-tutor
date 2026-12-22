@@ -6,11 +6,20 @@ A monorepo foundation for **React + TypeScript** served by **FastAPI**, backed b
 
 - `backend/`: FastAPI application, Python dependencies managed with uv, and the asynchronous PyMongo driver.
 - `frontend/`: React, TypeScript, and Vite application.
+- `docs/`: architecture, deployment, release, and frontend integration documentation.
 - `Dockerfile`: multi-stage build that compiles the frontend and packages it as FastAPI static assets.
 - `render.yaml`: Render Blueprint for a single Web Service.
 - `.github/workflows/ci.yml`: linting, formatting, tests, TypeScript checks, and Docker image build.
 
 In production, FastAPI exposes the API and serves the compiled frontend from the **same origin**. This setup does not require a separate frontend server or CORS configuration.
+
+## Authentication
+
+The backend currently provides email/password registration and login, short-lived JWT access tokens, rotating refresh tokens in an HttpOnly cookie, current-user lookup, and session logout.
+
+**Frontend developers:** start with the [Authentication Integration Guide](docs/authentication.md). It documents the exact API routes and payloads, cookie behavior, TypeScript types, session restoration and refresh flow, error handling, role-aware UI boundaries, and current backend limitations.
+
+Authentication endpoints are under `/api/v1/auth`; the interactive OpenAPI specification is available at `/docs` while the backend is running. The frontend should keep access tokens in memory and must never read or persist the HttpOnly refresh cookie.
 
 ## Requirements
 
@@ -112,7 +121,7 @@ Start the backend and frontend development servers in separate terminals using `
 
 Run `--build` with the command helper for your shell. Vite writes the build output to `backend/src/app/static`.
 
-Vite writes the build output to `backend/src/app/static`. Start FastAPI from the `backend` directory to serve both the API and frontend on the same port.
+Start FastAPI from the `backend` directory to serve both the API and frontend on the same port.
 
 To build and run the complete Docker image:
 
@@ -131,11 +140,41 @@ docker run --rm -p 8000:8000 -e MONGODB_URI="mongodb://host.docker.internal:2701
 
 Automatic deployment is configured to wait for CI checks (`autoDeployTrigger: checksPass`). Configure GitHub branch protection and required status checks to enforce this requirement.
 
+## GitHub Actions configuration
+
+The backend CI job maps GitHub repository secrets and variables into the process environment before running tests. Configure these under **Settings → Secrets and variables → Actions**:
+
+| GitHub setting                         | Environment variable | Required? | Purpose                                                                     |
+| -------------------------------------- | -------------------- | --------- | --------------------------------------------------------------------------- |
+| Secret `MONGODB_URI`                   | `MONGODB_URI`        | Optional  | Overrides the disposable MongoDB service URI used by CI.                    |
+| Secret `JWT_SECRET_KEY`                | `JWT_SECRET_KEY`     | Optional  | Signing key used by authentication tests; CI has a non-production fallback. |
+| Variable `MONGODB_DATABASE`            | `MONGODB_DATABASE`   | Optional  | Database name; defaults to `learning_tutor_ci`.                             |
+| Variable `JWT_ALGORITHM`               | `JWT_ALGORITHM`      | Optional  | Defaults to `HS256`.                                                        |
+| Variable `ACCESS_TOKEN_EXPIRE_MINUTES` | Same name            | Optional  | Defaults to `15`.                                                           |
+| Variable `REFRESH_TOKEN_EXPIRE_DAYS`   | Same name            | Optional  | Defaults to `14`.                                                           |
+| Variable `REFRESH_COOKIE_NAME`         | Same name            | Optional  | Defaults to `refresh_token`.                                                |
+| Variable `REFRESH_COOKIE_PATH`         | Same name            | Optional  | Defaults to `/api/v1/auth`.                                                 |
+| Variable `REFRESH_COOKIE_SECURE`       | Same name            | Optional  | Defaults to `false` for HTTP-based CI tests.                                |
+| Variable `REFRESH_COOKIE_SAMESITE`     | Same name            | Optional  | Defaults to `lax`.                                                          |
+
+Secrets are read through the GitHub Actions `secrets` context and are not written to repository files. Non-sensitive configuration belongs in the `vars` context. Pull requests from forks do not receive repository secrets; the workflow therefore starts a disposable MongoDB service and uses CI-only defaults when secrets are unavailable. Do not expose backend secrets through `VITE_*` variables or frontend build arguments: values embedded in a browser bundle are public.
+
 ## Environment variables
 
-| Variable           | Description                                             |
-| ------------------ | ------------------------------------------------------- |
-| `APP_ENV`          | Application environment (`development` or `production`) |
-| `APP_NAME`         | Name displayed in the API documentation                 |
-| `MONGODB_URI`      | MongoDB connection URI                                  |
-| `MONGODB_DATABASE` | MongoDB database name                                   |
+| Variable                      | Description                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| `APP_ENV`                     | Application environment (`development` or `production`)                     |
+| `APP_NAME`                    | Name displayed in the API documentation                                     |
+| `MONGODB_URI`                 | MongoDB connection URI                                                      |
+| `MONGODB_DATABASE`            | MongoDB database name                                                       |
+| `JWT_SECRET_KEY`              | Secret used to sign access tokens; use a strong, unique value in production |
+| `JWT_ALGORITHM`               | JWT signing algorithm (default: `HS256`)                                    |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Access-token lifetime (default: 15)                                         |
+| `REFRESH_TOKEN_EXPIRE_DAYS`   | Refresh-token lifetime (default: 14)                                        |
+| `REFRESH_COOKIE_NAME`         | Refresh cookie name (default: `refresh_token`)                              |
+| `REFRESH_COOKIE_PATH`         | Refresh cookie path (default: `/api/v1/auth`)                               |
+| `REFRESH_COOKIE_SECURE`       | Set to `true` when serving over HTTPS                                       |
+| `REFRESH_COOKIE_SAMESITE`     | Cookie policy: `lax`, `strict`, or `none`                                   |
+| `REFRESH_COOKIE_DOMAIN`       | Optional cookie domain; leave unset for host-only cookie                    |
+
+See [docs/authentication.md](docs/authentication.md) for the full frontend authentication contract and security notes.

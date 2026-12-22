@@ -4,8 +4,12 @@ version = "0.1.0"
 description = "API FastAPI avec MongoDB"
 requires-python = ">=3.12,<3.14"
 dependencies = [
+    "beanie>=2.2.0",
+    "email-validator>=2.4.0",
     "fastapi>=0.124.0,<1.0.0",
+    "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.12.0,<3.0.0",
+    "pyjwt>=2.15.1",
     "pymongo>=4.15.0,<5.0.0",
     "uvicorn[standard]>=0.38.0,<1.0.0",
 ]
@@ -28,6 +32,9 @@ packages = ["src/app"]
 pythonpath = ["src"]
 testpaths = ["tests"]
 addopts = "-ra"
+markers = [
+    "e2e: end-to-end tests against a live localhost uvicorn server",
+]
 
 [tool.ruff]
 line-length = 100
