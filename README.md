@@ -140,6 +140,25 @@ docker run --rm -p 8000:8000 -e MONGODB_URI="mongodb://host.docker.internal:2701
 
 Automatic deployment is configured to wait for CI checks (`autoDeployTrigger: checksPass`). Configure GitHub branch protection and required status checks to enforce this requirement.
 
+## GitHub Actions configuration
+
+The backend CI job maps GitHub repository secrets and variables into the process environment before running tests. Configure these under **Settings → Secrets and variables → Actions**:
+
+| GitHub setting                         | Environment variable | Required? | Purpose                                                                     |
+| -------------------------------------- | -------------------- | --------- | --------------------------------------------------------------------------- |
+| Secret `MONGODB_URI`                   | `MONGODB_URI`        | Optional  | Overrides the disposable MongoDB service URI used by CI.                    |
+| Secret `JWT_SECRET_KEY`                | `JWT_SECRET_KEY`     | Optional  | Signing key used by authentication tests; CI has a non-production fallback. |
+| Variable `MONGODB_DATABASE`            | `MONGODB_DATABASE`   | Optional  | Database name; defaults to `learning_tutor_ci`.                             |
+| Variable `JWT_ALGORITHM`               | `JWT_ALGORITHM`      | Optional  | Defaults to `HS256`.                                                        |
+| Variable `ACCESS_TOKEN_EXPIRE_MINUTES` | Same name            | Optional  | Defaults to `15`.                                                           |
+| Variable `REFRESH_TOKEN_EXPIRE_DAYS`   | Same name            | Optional  | Defaults to `14`.                                                           |
+| Variable `REFRESH_COOKIE_NAME`         | Same name            | Optional  | Defaults to `refresh_token`.                                                |
+| Variable `REFRESH_COOKIE_PATH`         | Same name            | Optional  | Defaults to `/api/v1/auth`.                                                 |
+| Variable `REFRESH_COOKIE_SECURE`       | Same name            | Optional  | Defaults to `false` for HTTP-based CI tests.                                |
+| Variable `REFRESH_COOKIE_SAMESITE`     | Same name            | Optional  | Defaults to `lax`.                                                          |
+
+Secrets are read through the GitHub Actions `secrets` context and are not written to repository files. Non-sensitive configuration belongs in the `vars` context. Pull requests from forks do not receive repository secrets; the workflow therefore starts a disposable MongoDB service and uses CI-only defaults when secrets are unavailable. Do not expose backend secrets through `VITE_*` variables or frontend build arguments: values embedded in a browser bundle are public.
+
 ## Environment variables
 
 | Variable                      | Description                                                                 |
