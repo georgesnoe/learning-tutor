@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -15,6 +16,17 @@ class Settings(BaseSettings):
   app_env: str = "development"
   mongodb_uri: str | None = None
   mongodb_database: str = "learning_tutor"
+
+  jwt_secret_key: str = "change-me-in-production-use-a-long-random-secret"
+  jwt_algorithm: str = "HS256"
+  access_token_expire_minutes: int = 15
+  refresh_token_expire_days: int = 14
+
+  refresh_cookie_name: str = "refresh_token"
+  refresh_cookie_path: str = "/api/v1/auth"
+  refresh_cookie_secure: bool = False
+  refresh_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
+  refresh_cookie_domain: str | None = None
 
 
 @lru_cache
