@@ -1,12 +1,16 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 
 
 class Settings(BaseSettings):
   model_config = SettingsConfigDict(
-    env_file=".env",
+    env_file=REPOSITORY_ROOT / ".env",
     env_file_encoding="utf-8",
     extra="ignore",
     case_sensitive=False,
@@ -27,6 +31,9 @@ class Settings(BaseSettings):
   refresh_cookie_secure: bool = False
   refresh_cookie_samesite: Literal["lax", "strict", "none"] = "lax"
   refresh_cookie_domain: str | None = None
+
+  blob_read_write_token: str | None = None
+  max_source_upload_size_mb: int = Field(default=20, ge=1, le=100)
 
 
 @lru_cache

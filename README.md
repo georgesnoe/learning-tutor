@@ -21,6 +21,14 @@ The backend currently provides email/password registration and login, short-live
 
 Authentication endpoints are under `/api/v1/auth`; the interactive OpenAPI specification is available at `/docs` while the backend is running. The frontend should keep access tokens in memory and must never read or persist the HttpOnly refresh cookie.
 
+## Notebook Management
+
+The backend provides owner-scoped notebook CRUD and paginated listing. See the [Notebook Management API guide](docs/notebooks.md) for routes, payloads, pagination, ownership rules, and error behavior.
+
+## Source Management
+
+Sources can be attached to notebooks from URLs or uploaded PDF, DOCX, PPTX, XLSX, TXT, PNG, and JPG files. Uploaded files use private Vercel Blob storage; text is extracted from supported document formats for later RAG ingestion. See the [Source Management API guide](docs/source-management.md) for routes, extraction behavior, storage configuration, and upload limits.
+
 ## Requirements
 
 - Python 3.13
