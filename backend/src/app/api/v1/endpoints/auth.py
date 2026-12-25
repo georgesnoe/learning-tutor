@@ -151,7 +151,8 @@ async def logout_all(
   current_user: Annotated[User, Depends(get_current_user)],
   response: Response,
 ) -> MessageResponse:
-  await revoke_all_user_tokens(current_user.id)
+  if current_user.id is not None:
+    await revoke_all_user_tokens(current_user.id)
   _clear_refresh_cookie(response)
   return MessageResponse(detail="All sessions revoked")
 

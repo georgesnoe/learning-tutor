@@ -55,16 +55,17 @@ async def _issue_token_pair(
   raw_refresh_token = generate_refresh_token()
   token_hash = hash_refresh_token(raw_refresh_token)
 
-  record = RefreshToken(
-    user_id=user.id,
-    family_id=family_id or uuid.uuid4().hex,
-    token_hash=token_hash,
-    expires_at=refresh_expires_at,
-    created_at=now,
-    user_agent=user_agent,
-    ip_address=ip_address,
-  )
-  await record.insert()
+  if user.id is not None:
+    record = RefreshToken(
+      user_id=user.id,
+      family_id=family_id or uuid.uuid4().hex,
+      token_hash=token_hash,
+      expires_at=refresh_expires_at,
+      created_at=now,
+      user_agent=user_agent,
+      ip_address=ip_address,
+    )
+    await record.insert()
 
   return TokenPair(
     access_token=access_token,
@@ -151,7 +152,7 @@ async def rotate_refresh_token(
 
   if record.revoked_at is not None:
     # Reuse of an already-rotated or revoked refresh token: revoke the whole family.
-    await RefreshToken.find({"family_id": record.family_id}).update({"$set": {"revoked_at": now}})
+    await RefreshToken.find({"family_id": record.family_id}).update({"$set": {"revoked_at": now}})  # pyright: ignore[reportGeneralTypeIssues]
     raise AuthError("Refresh token reuse detected; session family revoked", status_code=401)
 
   if expires_at <= now:
@@ -193,7 +194,7 @@ async def revoke_refresh_token(raw_refresh_token: str | None) -> None:
 
 async def revoke_all_user_tokens(user_id: PydanticObjectId) -> None:
   now = datetime.now(UTC)
-  await RefreshToken.find({"user_id": user_id, "revoked_at": None}).update(
+  await RefreshToken.find({"user_id": user_id, "revoked_at": None}).update(  # pyright: ignore[reportGeneralTypeIssues]
     {"$set": {"revoked_at": now}}
   )
 
