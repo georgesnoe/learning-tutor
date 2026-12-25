@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 
 from app.api.deps import get_current_user
 from app.models.notebook import Notebook
+from app.models.source import Source
 from app.models.user import User
 from app.schemas.notebook import (
   NotebookCreate,
@@ -13,6 +14,7 @@ from app.schemas.notebook import (
   NotebookResponse,
   NotebookUpdate,
 )
+from app.services.source_service import delete_blob
 
 router = APIRouter(prefix="/notebooks", tags=["notebooks"])
 
@@ -38,8 +40,8 @@ async def list_notebooks(
 ) -> NotebookListResponse:
   query = Notebook.find(Notebook.owner_id == current_user.id)
   total = await query.count()
-  notebooks = await (
-    query.sort(-Notebook.updated_at, -Notebook.id).skip(offset).limit(limit).to_list()
+  notebooks = (
+    await query.sort(-Notebook.updated_at, -Notebook.id).skip(offset).limit(limit).to_list()
   )
   return NotebookListResponse(
     items=[NotebookResponse.model_validate(notebook) for notebook in notebooks],
@@ -98,5 +100,17 @@ async def delete_notebook(
   )
   if notebook is None:
     raise HTTPException(status_code=404, detail="Notebook not found")
+
+  sources = await Source.find(
+    Source.owner_id == current_user.id,
+    Source.notebook_id == notebook_id,
+  ).to_list()
+  for source in sources:
+    await delete_blob(source.blob_pathname)
+  if sources:
+    await Source.find(
+      Source.owner_id == current_user.id,
+      Source.notebook_id == notebook_id,
+    ).delete()
   await notebook.delete()
   return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -25,6 +25,10 @@ Authentication endpoints are under `/api/v1/auth`; the interactive OpenAPI speci
 
 The backend provides owner-scoped notebook CRUD and paginated listing. See the [Notebook Management API guide](docs/notebooks.md) for routes, payloads, pagination, ownership rules, and error behavior.
 
+## Source Management
+
+Sources can be attached to notebooks from URLs or uploaded PDF, DOCX, PPTX, XLSX, TXT, PNG, and JPG files. Uploaded files use private Vercel Blob storage; text is extracted from supported document formats for later RAG ingestion. See the [Source Management API guide](docs/source-management.md) for routes, extraction behavior, storage configuration, and upload limits.
+
 ## Requirements
 
 - Python 3.13
