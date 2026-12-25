@@ -21,6 +21,10 @@ The backend currently provides email/password registration and login, short-live
 
 Authentication endpoints are under `/api/v1/auth`; the interactive OpenAPI specification is available at `/docs` while the backend is running. The frontend should keep access tokens in memory and must never read or persist the HttpOnly refresh cookie.
 
+## Notebook Management
+
+The backend provides owner-scoped notebook CRUD and paginated listing. See the [Notebook Management API guide](docs/notebooks.md) for routes, payloads, pagination, ownership rules, and error behavior.
+
 ## Requirements
 
 - Python 3.13

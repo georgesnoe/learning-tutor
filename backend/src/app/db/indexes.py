@@ -1,10 +1,11 @@
 from beanie import init_beanie
 from pymongo.asynchronous.database import AsyncDatabase
 
+from app.models.notebook import Notebook
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 
-DOCUMENT_MODELS = [User, RefreshToken]
+DOCUMENT_MODELS = [User, RefreshToken, Notebook]
 
 
 async def ensure_indexes(database: AsyncDatabase) -> None:
