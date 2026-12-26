@@ -3,7 +3,17 @@ from typing import Annotated
 from urllib.parse import quote, urlsplit
 
 from beanie import PydanticObjectId
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
+from fastapi import (
+  APIRouter,
+  BackgroundTasks,
+  Depends,
+  File,
+  HTTPException,
+  Query,
+  Response,
+  UploadFile,
+  status,
+)
 
 from app.api.deps import get_current_user
 from app.core.config import get_settings
@@ -11,6 +21,7 @@ from app.models.notebook import Notebook
 from app.models.source import Source
 from app.models.user import User
 from app.schemas.source import SourceListResponse, SourceResponse, SourceUpdate, SourceURLCreate
+from app.services.rag_service import delete_source_chunks, ingest_source
 from app.services.source_service import (
   create_file_source,
   delete_blob,
@@ -35,6 +46,12 @@ def _source_response(source: Source) -> SourceResponse:
     mime_type=source.mime_type,
     file_size=source.file_size,
     text_length=len(source.extracted_text),
+    indexing_status=source.indexing_status,
+    indexing_error=source.indexing_error,
+    chunk_count=source.chunk_count,
+    embedding_model=source.embedding_model,
+    embedding_dimensions=source.embedding_dimensions,
+    indexed_at=source.indexed_at,
     created_at=source.created_at,
     updated_at=source.updated_at,
   )
@@ -66,6 +83,7 @@ async def _get_owned_source(
 @router.post("", response_model=SourceResponse, status_code=status.HTTP_201_CREATED)
 async def upload_source(
   notebook_id: PydanticObjectId,
+  background_tasks: BackgroundTasks,
   current_user: Annotated[User, Depends(get_current_user)],
   file: Annotated[UploadFile, File()],
 ) -> SourceResponse:
@@ -79,12 +97,15 @@ async def upload_source(
   )
   notebook.updated_at = datetime.now(UTC)
   await notebook.save()
+  if source.indexing_status == "pending":
+    background_tasks.add_task(ingest_source, str(source.id))
   return _source_response(source)
 
 
 @router.post("/url", response_model=SourceResponse, status_code=status.HTTP_201_CREATED)
 async def add_url_source(
   notebook_id: PydanticObjectId,
+  background_tasks: BackgroundTasks,
   payload: SourceURLCreate,
   current_user: Annotated[User, Depends(get_current_user)],
 ) -> SourceResponse:
@@ -107,6 +128,7 @@ async def add_url_source(
   await source.insert()
   notebook.updated_at = datetime.now(UTC)
   await notebook.save()
+  background_tasks.add_task(ingest_source, str(source.id))
   return _source_response(source)
 
 
@@ -192,7 +214,30 @@ async def delete_source(
   notebook = await _get_owned_notebook(notebook_id, current_user)
   source = await _get_owned_source(notebook_id, source_id, current_user)
   await delete_blob(source.blob_pathname)
+  await delete_source_chunks(source.id)
   await source.delete()
   notebook.updated_at = datetime.now(UTC)
   await notebook.save()
   return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post(
+  "/{source_id}/ingest", response_model=SourceResponse, status_code=status.HTTP_202_ACCEPTED
+)
+async def reingest_source(
+  notebook_id: PydanticObjectId,
+  source_id: PydanticObjectId,
+  background_tasks: BackgroundTasks,
+  current_user: Annotated[User, Depends(get_current_user)],
+) -> SourceResponse:
+  await _get_owned_notebook(notebook_id, current_user)
+  source = await _get_owned_source(notebook_id, source_id, current_user)
+  if not source.extracted_text.strip():
+    raise HTTPException(status_code=422, detail="Source has no extracted text to index")
+  if source.indexing_status == "processing":
+    raise HTTPException(status_code=409, detail="Source ingestion is already running")
+  source.indexing_status = "pending"
+  source.indexing_error = None
+  await source.save()
+  background_tasks.add_task(ingest_source, str(source.id))
+  return _source_response(source)

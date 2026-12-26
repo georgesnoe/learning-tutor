@@ -309,6 +309,7 @@ async def create_file_source(
     source_type="file",
     source_format=source_format,  # pyright: ignore[reportArgumentType]
     status="ready" if extracted_text else "stored",
+    indexing_status="pending" if extracted_text else "skipped",
     filename=filename,
     mime_type=mime_type,
     file_size=len(content),

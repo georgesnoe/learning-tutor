@@ -29,6 +29,10 @@ The backend provides owner-scoped notebook CRUD and paginated listing. See the [
 
 Sources can be attached to notebooks from URLs or uploaded PDF, DOCX, PPTX, XLSX, TXT, PNG, and JPG files. Uploaded files use private Vercel Blob storage; text is extracted from supported document formats for later RAG ingestion. See the [Source Management API guide](docs/source-management.md) for routes, extraction behavior, storage configuration, and upload limits.
 
+## RAG Ingestion and Retrieval
+
+Extracted source text is chunked and embedded through the Gemini Embedding 2 API, then stored in MongoDB for notebook-scoped semantic retrieval. See the [RAG Ingestion Guide](docs/rag-ingestion.md) for indexing lifecycle, retrieval API, configuration, and scaling considerations.
+
 ## Requirements
 
 - Python 3.13
@@ -150,7 +154,7 @@ Automatic deployment is configured to wait for CI checks (`autoDeployTrigger: ch
 
 ## GitHub Actions configuration
 
-The backend CI job maps GitHub repository secrets and variables into the process environment before running tests. Configure these under **Settings → Secrets and variables → Actions**:
+The backend CI job maps GitHub repository secrets and variables into the process environment before running tests. Configure these under **Settings â†’ Secrets and variables â†’ Actions**:
 
 | GitHub setting                         | Environment variable | Required? | Purpose                                                                     |
 | -------------------------------------- | -------------------- | --------- | --------------------------------------------------------------------------- |

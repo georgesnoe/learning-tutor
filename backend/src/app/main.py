@@ -36,7 +36,7 @@ app = FastAPI(
   title=settings.app_name,
   version="0.1.0",
   description="Learning Tutor API.",
-  lifespan=lifespan,
+  lifespan=lifespan,  # pyright: ignore[reportArgumentType]
 )
 
 

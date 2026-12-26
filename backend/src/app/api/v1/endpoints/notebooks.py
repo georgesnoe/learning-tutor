@@ -14,6 +14,7 @@ from app.schemas.notebook import (
   NotebookResponse,
   NotebookUpdate,
 )
+from app.services.rag_service import delete_notebook_chunks
 from app.services.source_service import delete_blob
 
 router = APIRouter(prefix="/notebooks", tags=["notebooks"])
@@ -107,6 +108,7 @@ async def delete_notebook(
   ).to_list()
   for source in sources:
     await delete_blob(source.blob_pathname)
+  await delete_notebook_chunks(notebook_id)
   if sources:
     await Source.find(
       Source.owner_id == current_user.id,

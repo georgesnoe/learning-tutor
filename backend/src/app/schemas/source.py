@@ -47,6 +47,12 @@ class SourceResponse(BaseModel):
   mime_type: str
   file_size: int | None
   text_length: int
+  indexing_status: Literal["pending", "processing", "indexed", "failed", "skipped"]
+  indexing_error: str | None
+  chunk_count: int
+  embedding_model: str | None
+  embedding_dimensions: int | None
+  indexed_at: datetime | None
   created_at: datetime
   updated_at: datetime
 
