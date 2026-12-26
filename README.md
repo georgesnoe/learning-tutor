@@ -29,6 +29,10 @@ The backend provides owner-scoped notebook CRUD and paginated listing. See the [
 
 Sources can be attached to notebooks from URLs or uploaded PDF, DOCX, PPTX, XLSX, TXT, PNG, and JPG files. Uploaded files use private Vercel Blob storage; text is extracted from supported document formats for later RAG ingestion. See the [Source Management API guide](docs/source-management.md) for routes, extraction behavior, storage configuration, and upload limits.
 
+## RAG Ingestion and Retrieval
+
+Extracted source text is chunked and embedded through the Gemini Embedding 2 API, then stored in MongoDB for notebook-scoped semantic retrieval. See the [RAG Ingestion Guide](docs/rag-ingestion.md) for indexing lifecycle, retrieval API, configuration, and scaling considerations.
+
 ## Requirements
 
 - Python 3.13
@@ -150,22 +154,45 @@ Automatic deployment is configured to wait for CI checks (`autoDeployTrigger: ch
 
 ## GitHub Actions configuration
 
-The backend CI job maps GitHub repository secrets and variables into the process environment before running tests. Configure these under **Settings → Secrets and variables → Actions**:
+The backend CI job maps the application's current settings into its environment. Configure these under **Settings > Secrets and variables > Actions**.
 
-| GitHub setting                         | Environment variable | Required? | Purpose                                                                     |
-| -------------------------------------- | -------------------- | --------- | --------------------------------------------------------------------------- |
-| Secret `MONGODB_URI`                   | `MONGODB_URI`        | Optional  | Overrides the disposable MongoDB service URI used by CI.                    |
-| Secret `JWT_SECRET_KEY`                | `JWT_SECRET_KEY`     | Optional  | Signing key used by authentication tests; CI has a non-production fallback. |
-| Variable `MONGODB_DATABASE`            | `MONGODB_DATABASE`   | Optional  | Database name; defaults to `learning_tutor_ci`.                             |
-| Variable `JWT_ALGORITHM`               | `JWT_ALGORITHM`      | Optional  | Defaults to `HS256`.                                                        |
-| Variable `ACCESS_TOKEN_EXPIRE_MINUTES` | Same name            | Optional  | Defaults to `15`.                                                           |
-| Variable `REFRESH_TOKEN_EXPIRE_DAYS`   | Same name            | Optional  | Defaults to `14`.                                                           |
-| Variable `REFRESH_COOKIE_NAME`         | Same name            | Optional  | Defaults to `refresh_token`.                                                |
-| Variable `REFRESH_COOKIE_PATH`         | Same name            | Optional  | Defaults to `/api/v1/auth`.                                                 |
-| Variable `REFRESH_COOKIE_SECURE`       | Same name            | Optional  | Defaults to `false` for HTTP-based CI tests.                                |
-| Variable `REFRESH_COOKIE_SAMESITE`     | Same name            | Optional  | Defaults to `lax`.                                                          |
+### Required GitHub Actions secret
 
-Secrets are read through the GitHub Actions `secrets` context and are not written to repository files. Non-sensitive configuration belongs in the `vars` context. Pull requests from forks do not receive repository secrets; the workflow therefore starts a disposable MongoDB service and uses CI-only defaults when secrets are unavailable. Do not expose backend secrets through `VITE_*` variables or frontend build arguments: values embedded in a browser bundle are public.
+| Secret | Used as | Why it is required |
+| ------ | ------- | ------------------ |
+| `BLOB_READ_WRITE_TOKEN` | `BLOB_READ_WRITE_TOKEN` | The source-management E2E test uploads a file to Vercel Blob and deletes it afterward. The test currently uses the real Blob SDK. |
+
+### Optional GitHub Actions secrets
+
+| Secret | Used as | Purpose |
+| ------ | ------- | ------- |
+| `GEMINI_API_KEY` | `GEMINI_API_KEY` | Not needed by CI because `APP_ENV=test` selects deterministic test embeddings. Needed in deployed environments for real Gemini embeddings. |
+| `MONGODB_URI` | `MONGODB_URI` | Overrides the disposable MongoDB service. Usually leave unset in CI. |
+| `JWT_SECRET_KEY` | `JWT_SECRET_KEY` | Overrides a CI-only signing key. Do not use the fallback outside CI. |
+
+### Optional GitHub Actions variables
+
+| Variable | Default | Purpose |
+| -------- | ------- | ------- |
+| `MONGODB_DATABASE` | `learning_tutor_ci` | Isolated CI database name. |
+| `JWT_ALGORITHM` | `HS256` | JWT signing algorithm. |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | `15` | Access-token lifetime. |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | `14` | Refresh-token lifetime. |
+| `REFRESH_COOKIE_NAME` | `refresh_token` | Refresh-cookie name. |
+| `REFRESH_COOKIE_PATH` | `/api/v1/auth` | Refresh-cookie path. |
+| `REFRESH_COOKIE_SECURE` | `false` | Must remain false for the HTTP-based CI server. |
+| `REFRESH_COOKIE_SAMESITE` | `lax` | Refresh-cookie SameSite policy. |
+| `REFRESH_COOKIE_DOMAIN` | empty | Optional cookie domain. |
+| `MAX_SOURCE_UPLOAD_SIZE_MB` | `20` | Maximum uploaded source size. |
+| `EMBEDDING_MODEL` | `gemini-embedding-2` | Embedding model identifier. |
+| `EMBEDDING_DIMENSIONS` | `768` | Embedding vector dimensions. |
+| `EMBEDDING_BATCH_SIZE` | `32` | Number of chunks embedded per request. |
+| `RAG_CHUNK_SIZE` | `1200` | Target chunk size in characters. |
+| `RAG_CHUNK_OVERLAP` | `200` | Overlap between adjacent chunks in characters. |
+
+`APP_ENV` is explicitly set to `test` in CI. Consequently, CI does not call Gemini and does not need a Gemini API key. The Blob token is different: current file-upload E2E coverage uses Vercel Blob itself, so the `BLOB_READ_WRITE_TOKEN` secret must be present for that job to pass.
+
+GitHub does not expose repository secrets to workflows triggered by forked pull requests. Such pull requests therefore cannot pass the Blob-backed E2E test unless the test is changed to use a test storage adapter; do not work around this by exposing a production token. Secrets belong in the **Secrets** tab, while non-sensitive settings belong in **Variables**. Never expose backend secrets through `VITE_*` variables or frontend build arguments because values embedded in a browser bundle are public.
 
 ## Environment variables
 

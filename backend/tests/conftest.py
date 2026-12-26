@@ -22,6 +22,9 @@ def live_server() -> Iterator[str]:
   base_url = f"http://127.0.0.1:{port}"
   environment = os.environ.copy()
   environment["MONGODB_DATABASE"] = "learning_tutor_e2e_test"
+  environment["APP_ENV"] = "test"
+  environment["EMBEDDING_MODEL"] = "gemini-embedding-2"
+  environment["EMBEDDING_DIMENSIONS"] = "768"
 
   process = subprocess.Popen(
     [
